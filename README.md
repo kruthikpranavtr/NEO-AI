@@ -27,3 +27,8 @@ Without `GEMINI_API_KEY` the pages open, but NEO says that no key is set instead
 npm run build
 NODE_ENV=production npm start   # uses PORT, default 3000
 ```
+
+## Put it online
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/kruthikpranavtr/NEO-AI) reads `render.yaml` and starts the site with its server. Render asks for `GEMINI_API_KEY`.
+The free plan sleeps after 15 minutes without visitors, so the first page can take about a minute.
