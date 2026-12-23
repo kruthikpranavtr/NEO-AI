@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { AppSettings, ResponseStyle } from '../types';
 import { soundFX } from '../services/audioFx';
+import { BROWSER_MODE } from '../services/api';
+import { KeyBox } from '../components/KeyBox';
 import { DEFAULT_SETTINGS, MODELS } from '../services/storage';
 
 interface SettingsProps {
@@ -84,6 +86,8 @@ export const Settings: React.FC<SettingsProps> = ({
           </button>
         </div>
       </div>
+
+      {BROWSER_MODE && <KeyBox />}
 
       {/* SECTION 1: AI INTELLIGENCE & MODELS */}
       <div className="p-6 rounded-3xl neo-glass-card border border-purple-500/20 space-y-5">

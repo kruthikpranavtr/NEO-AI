@@ -2,6 +2,8 @@
 
 A voice and chat AI assistant with an animated "AI Core" sphere, powered by the Google Gemini API.
 
+**Try it:** https://kruthikpranavtr.github.io/NEO-AI/ (needs your own free Gemini key, which stays in your browser)
+
 ## Features
 - Chat with streaming replies and Markdown rendering
 - Current facts are looked up with Google Search, with source links; an answer that could not be checked says so

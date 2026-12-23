@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Sparkles, Code2, BrainCircuit, BookOpen, Lightbulb, Zap, ArrowRight } from 'lucide-react';
 import { AICore } from '../components/AICore';
 import { VoiceButton } from '../components/VoiceButton';
 import { AICoreState, SuggestionPrompt } from '../types';
 import { soundFX } from '../services/audioFx';
+import { BROWSER_MODE, ownKey } from '../services/api';
+import { KeyBox } from '../components/KeyBox';
 
 interface HomeProps {
   coreState: AICoreState;
@@ -57,6 +59,8 @@ export const Home: React.FC<HomeProps> = ({
   onToggleVoice,
   onCoreClick,
 }) => {
+  const [needsKey, setNeedsKey] = useState(BROWSER_MODE && !ownKey.get());
+
   const getIcon = (name: string) => {
     switch (name) {
       case 'BrainCircuit':
@@ -124,6 +128,8 @@ export const Home: React.FC<HomeProps> = ({
           How can I assist your intelligence today?
         </p>
       </div>
+
+      {needsKey && <div className="w-full flex justify-center mb-6 z-10"><KeyBox onSaved={() => setNeedsKey(false)} /></div>}
 
       {/* 4. SUGGESTION CARDS */}
       <div className="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 z-10">

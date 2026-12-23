@@ -1,4 +1,29 @@
 import type { ChatMessage } from '../types';
+import type { Failure, Piece } from '../../engine';
+
+// The public GitHub Pages site is built with VITE_BROWSER_MODE=true because it has no server
+export const BROWSER_MODE = import.meta.env.VITE_BROWSER_MODE === 'true';
+const KEY = 'neo_gemini_key';
+export const ownKey = {
+  get(): string { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } },
+  set(key: string) { try { if (key) localStorage.setItem(KEY, key); else localStorage.removeItem(KEY); } catch { /* storage is blocked */ } },
+};
+
+const EXPLAIN: Record<Failure, string> = {
+  limit: 'The limit of your Gemini key has been reached. Please try again in a minute.',
+  key: 'Google did not accept your Gemini API key. Check it in Settings.',
+  service: 'The AI service is not responding right now. Please try again.',
+};
+
+/** Asks Gemini from this browser with the visitor's own key. */
+async function* askHere(payload: ChatRequestPayload): AsyncGenerator<Piece> {
+  const apiKey = ownKey.get();
+  if (!apiKey) throw new Error('Add your Gemini API key in Settings first. You can get one for free at aistudio.google.com/apikey.');
+  const [{ GoogleGenAI }, { answer, readTurns }] = await Promise.all([import('@google/genai'), import('../../engine')]);
+  const contents = readTurns(payload);
+  if (typeof contents === 'string') throw new Error(contents);
+  yield* answer(new GoogleGenAI({ apiKey }), { ...payload, timeZone }, contents);
+}
 
 export type LiveInfo = Pick<ChatMessage, 'model' | 'live' | 'sources' | 'searchHtml'>;
 
@@ -22,6 +47,15 @@ export interface ChatResponsePayload extends LiveInfo {
 export const api = {
   // Send message and receive response
   async sendMessage(payload: ChatRequestPayload): Promise<ChatResponsePayload> {
+    if (BROWSER_MODE) {
+      let response = '';
+      for await (const piece of askHere(payload)) {
+        if ('chunk' in piece) response += piece.chunk;
+        else if ('failed' in piece) throw new Error(EXPLAIN[piece.failed]);
+        else return { response, ...piece };
+      }
+      throw new Error(EXPLAIN.service);
+    }
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -43,6 +77,16 @@ export const api = {
     onDone: (data: LiveInfo) => void,
     onError: (err: string) => void
   ) {
+    if (BROWSER_MODE) {
+      (async () => {
+        for await (const piece of askHere(payload)) {
+          if ('chunk' in piece) onChunk(piece.chunk);
+          else if ('failed' in piece) onError(EXPLAIN[piece.failed]);
+          else onDone({ model: piece.model, live: piece.live, sources: piece.sources, searchHtml: piece.searchHtml });
+        }
+      })().catch((err) => onError(err.message || EXPLAIN.service));
+      return;
+    }
     fetch('/api/chat/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
