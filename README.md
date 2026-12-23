@@ -4,6 +4,7 @@ A voice and chat AI assistant with an animated "AI Core" sphere, powered by the 
 
 ## Features
 - Chat with streaming replies and Markdown rendering
+- Current facts are looked up with Google Search, with source links; an answer that could not be checked says so
 - Voice input
 - Remembers the earlier messages of a conversation
 - Conversation history, profile and settings, saved only in your own browser

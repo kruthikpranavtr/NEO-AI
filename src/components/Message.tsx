@@ -93,6 +93,32 @@ export const Message: React.FC<MessageProps> = ({
           )}
         </div>
 
+        {!isUser && message.live === false && (
+          <p className="mt-3 text-xs text-slate-300 border-l-2 border-cyan-500 pl-2">
+            Not checked on the web. Facts that change may be out of date.
+          </p>
+        )}
+        {!isUser && !!message.sources?.length && (
+          <div className="mt-3 text-xs text-slate-300 break-words">
+            <span className="font-semibold">Sources: </span>
+            {message.sources
+              .filter((s) => /^https?:\/\//i.test(s.url))
+              .map((s, i) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-block mr-3 py-1 text-cyan-300 underline">
+                  {s.title || `Source ${i + 1}`}
+                </a>
+              ))}
+          </div>
+        )}
+        {!isUser && message.searchHtml && (
+          <iframe
+            title="Google Search suggestions"
+            sandbox="allow-popups allow-popups-to-escape-sandbox"
+            srcDoc={`<base target="_blank">${message.searchHtml}`}
+            className="mt-2 w-full h-14 border-0 rounded-lg bg-white"
+          />
+        )}
+
         {/* Action Toolbar */}
         <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/50 text-xs text-slate-400">
           <div className="flex items-center gap-2">

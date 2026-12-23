@@ -16,6 +16,10 @@ export interface ChatMessage {
   isError?: boolean;
   audioGenerated?: boolean;
   tokensEstimate?: number;
+  /** false when the answer was written without a live web search */
+  live?: boolean;
+  sources?: { url: string; title: string }[];
+  searchHtml?: string;
 }
 
 export interface Conversation {

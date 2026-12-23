@@ -259,7 +259,7 @@ export default function App() {
                     ...c,
                     messages: c.messages.map((m) =>
                       m.id === assistantPlaceholderId
-                        ? { ...m, content: accumulatedText, model: doneData.model, isStreaming: false }
+                        ? { ...m, content: accumulatedText, ...doneData, isStreaming: false }
                         : m
                     ),
                   };
@@ -325,6 +325,9 @@ export default function App() {
                         ...m,
                         content: res.response,
                         model: res.model,
+                        live: res.live,
+                        sources: res.sources,
+                        searchHtml: res.searchHtml,
                         tokensEstimate: res.tokensEstimate,
                         isStreaming: false,
                       }

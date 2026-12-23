@@ -1,3 +1,9 @@
+import type { ChatMessage } from '../types';
+
+export type LiveInfo = Pick<ChatMessage, 'model' | 'live' | 'sources' | 'searchHtml'>;
+
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export interface ChatRequestPayload {
   message: string;
   history?: { role: string; content: string }[];
@@ -7,7 +13,7 @@ export interface ChatRequestPayload {
   thinkingLevel?: 'LOW' | 'HIGH';
 }
 
-export interface ChatResponsePayload {
+export interface ChatResponsePayload extends LiveInfo {
   response: string;
   model: string;
   tokensEstimate?: number;
@@ -19,7 +25,7 @@ export const api = {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, timeZone }),
     });
 
     if (!res.ok) {
@@ -34,13 +40,13 @@ export const api = {
   streamMessage(
     payload: ChatRequestPayload,
     onChunk: (chunk: string) => void,
-    onDone: (data: { model?: string }) => void,
+    onDone: (data: LiveInfo) => void,
     onError: (err: string) => void
   ) {
     fetch('/api/chat/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, timeZone }),
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -72,7 +78,7 @@ export const api = {
             if (data.chunk) onChunk(data.chunk);
             if (data.done || data.error) {
               finished = true;
-              if (data.done) onDone({ model: data.model });
+              if (data.done) onDone({ model: data.model, live: data.live, sources: data.sources, searchHtml: data.searchHtml });
               else onError(data.error);
             }
           }

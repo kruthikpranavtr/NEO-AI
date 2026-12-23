@@ -56,16 +56,44 @@ function readTurns(body: any): Turn[] | string {
   return turns;
 }
 
+/** Answers about today need today's date and a live search, because the model's own knowledge is older. */
+function liveRules(canSearch: boolean, timeZone: unknown): string {
+  let now: string;
+  try {
+    now = new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: String(timeZone || 'UTC') });
+  } catch {
+    now = new Date().toUTCString();
+  }
+  return canSearch
+    ? `Now it is ${now}. Your training data is older than this. For anything that can change (leaders and office holders, elections, news, prices, sports, weather, versions, laws), use Google Search before answering, never memory. Prefer official and recent pages. If sources disagree, say so.`
+    : `Now it is ${now}. Google Search is not available for this answer. If the question is about something that can change, say that you could not check it live and it may be out of date.`;
+}
+
+function readGrounding(meta: any) {
+  const seen = new Set<string>();
+  return {
+    sources: (meta?.groundingChunks || [])
+      .map((c: any) => ({ url: c.web?.uri || '', title: c.web?.title || '' }))
+      .filter((s: any) => /^https?:\/\//i.test(s.url) && !seen.has(s.url) && seen.add(s.url))
+      .slice(0, 6),
+    searchHtml: meta?.searchEntryPoint?.renderedContent || '',
+  };
+}
+
 function buildRequest(body: any) {
   const requested = MODELS.includes(body?.model) ? body.model : MODELS[0];
   const temperature = Number(body?.creativityLevel);
+  const models = [...new Set([requested, ...MODELS.slice(0, 3)])];
+  // Every model with Google Search first; without it only when search fails everywhere
+  const attempts = [true, false].flatMap((live) => models.map((model) => ({ model, live })));
   return {
-    models: [...new Set([requested, ...MODELS.slice(0, 3)])],
-    config: {
-      systemInstruction: `You are NEO, a helpful AI assistant. ${PERSONAS[body?.style] || PERSONAS.balanced} Say so when you are not sure.`,
+    attempts,
+    configFor: (live: boolean) => ({
+      ...(live ? { tools: [{ googleSearch: {} }] } : {}),
+      systemInstruction: `You are NEO, a helpful AI assistant. ${PERSONAS[body?.style] || PERSONAS.balanced} Say so when you are not sure.\n\n${liveRules(live, body?.timeZone)}`,
       temperature: temperature >= 0 && temperature <= 1 ? temperature : 0.7,
       ...(body?.thinkingLevel === 'HIGH' ? { thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH } } : {}),
-    },
+    }),
   };
 }
 
@@ -101,14 +129,15 @@ app.post('/api/chat', async (req, res) => {
   const ai = getGenAI();
   if (!ai) return res.status(503).json({ error: NO_KEY });
 
-  const { models, config } = buildRequest(req.body);
+  const { attempts, configFor } = buildRequest(req.body);
   let lastError: any;
-  for (const model of models) {
+  for (const { model, live } of attempts) {
     try {
-      const result = await ai.models.generateContent({ model, contents, config });
-      if (result.text) return res.json({ response: result.text, model, tokensEstimate: result.usageMetadata?.totalTokenCount });
+      const result = await ai.models.generateContent({ model, contents, config: configFor(live) });
+      if (result.text) return res.json({ response: result.text, model, live, ...readGrounding(result.candidates?.[0]?.groundingMetadata), tokensEstimate: result.usageMetadata?.totalTokenCount });
     } catch (err) {
       lastError = err;
+      if ([401, 403].includes(Number((err as any)?.status))) break; // the key itself is the problem
       console.error(`[chat] ${model}:`, (err as any)?.message || err);
     }
   }
@@ -128,25 +157,28 @@ app.post('/api/chat/stream', async (req, res) => {
   let closed = false;
   res.on('close', () => { closed = true; });
 
-  const { models, config } = buildRequest(req.body);
+  const { attempts, configFor } = buildRequest(req.body);
   let lastError: any;
-  for (const model of models) {
+  for (const { model, live } of attempts) {
     let started = false;
     try {
-      const stream = await ai.models.generateContentStream({ model, contents, config });
+      const stream = await ai.models.generateContentStream({ model, contents, config: configFor(live) });
+      let grounding: any;
       for await (const chunk of stream) {
         if (closed) return;
+        grounding = chunk.candidates?.[0]?.groundingMetadata || grounding;
         if (chunk.text) {
           started = true;
           send({ chunk: chunk.text });
         }
       }
       if (started) {
-        send({ done: true, model });
+        send({ done: true, model, live, ...readGrounding(grounding) });
         return res.end();
       }
     } catch (err) {
       lastError = err;
+      if ([401, 403].includes(Number((err as any)?.status))) break; // the key itself is the problem
       console.error(`[chat/stream] ${model}:`, (err as any)?.message || err);
       // Part of an answer is already on screen: do not start a second one after it
       if (started) break;
