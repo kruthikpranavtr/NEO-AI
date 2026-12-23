@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           fixed lg:static top-0 left-0 bottom-0 z-50
           w-72 sm:w-80 bg-[#051517]/95 backdrop-blur-2xl border-r border-purple-500/20
           flex flex-col justify-between transition-transform duration-300 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full lg:-translate-x-full lg:w-0 lg:border-r-0'}
+          ${isOpen ? 'translate-x-0' : '-translate-x-full lg:-translate-x-full lg:w-0 lg:border-r-0 lg:invisible lg:overflow-hidden'}
         `}
       >
         {/* Top Section */}
