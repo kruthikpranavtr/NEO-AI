@@ -51,7 +51,7 @@ export const Chat: React.FC<ChatProps> = ({
     <div id="neo-chat-page" className="flex flex-col h-full overflow-hidden">
       
       {/* Top Compact AI Core & Status Bar */}
-      <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-8 py-2 border-b border-cyan-500/15 bg-[#050917]/70 backdrop-blur-md">
+      <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-8 py-2 border-b border-purple-500/15 bg-[#051517]/70 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="relative">
             <AICore
@@ -65,8 +65,8 @@ export const Chat: React.FC<ChatProps> = ({
             <h2 className="text-xs sm:text-sm font-bold font-orbitron tracking-wider text-slate-100 truncate max-w-xs sm:max-w-md">
               {conversation?.title || 'NEO Intelligence Session'}
             </h2>
-            <div className="flex items-center gap-2 text-[10px] font-mono text-cyan-400/80">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            <div className="flex items-center gap-2 text-[10px] font-mono text-purple-400/80">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
               <span>CORE ACTIVE // {coreState.toUpperCase()}</span>
             </div>
           </div>

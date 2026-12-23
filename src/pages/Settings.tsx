@@ -64,9 +64,9 @@ export const Settings: React.FC<SettingsProps> = ({
     <div id="neo-settings-page" className="max-w-4xl mx-auto px-4 py-8 select-none space-y-8">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-cyan-500/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-purple-500/15">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase tracking-widest mb-1">
+          <div className="flex items-center gap-2 text-xs font-mono text-purple-400 uppercase tracking-widest mb-1">
             <Sliders size={14} />
             <span>NEO SYSTEM CONFIGURATION</span>
           </div>
@@ -98,15 +98,15 @@ export const Settings: React.FC<SettingsProps> = ({
       </div>
 
       {/* SECTION 1: AI INTELLIGENCE & MODELS */}
-      <div className="p-6 rounded-3xl neo-glass-card border border-cyan-500/20 space-y-5">
+      <div className="p-6 rounded-3xl neo-glass-card border border-purple-500/20 space-y-5">
         <div className="flex items-center gap-2.5 text-sm font-bold font-orbitron text-white border-b border-slate-800 pb-3">
-          <Cpu size={18} className="text-cyan-400" />
+          <Cpu size={18} className="text-purple-400" />
           <span>AI NEURAL ENGINE CONFIGURATION</span>
         </div>
 
         {/* Model Selection */}
         <div className="space-y-2">
-          <label className="block text-xs font-mono text-cyan-300">
+          <label className="block text-xs font-mono text-purple-300">
             Selected Gemini Intelligence Model
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -144,13 +144,13 @@ export const Settings: React.FC<SettingsProps> = ({
                   onClick={() => handleChange('aiModel', m.id as AIModelType)}
                   className={`p-3.5 rounded-2xl text-left border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-950/70 border-cyan-400 text-white shadow-[0_0_20px_rgba(6,182,212,0.3)]'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-cyan-500/30'
+                      ? 'bg-purple-950/70 border-purple-400 text-white shadow-[0_0_20px_rgba(92,6,212,0.3)]'
+                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-purple-500/30'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold font-space text-white">{m.title}</span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-900">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-950 text-purple-400 border border-purple-900">
                       {m.tag}
                     </span>
                   </div>
@@ -163,7 +163,7 @@ export const Settings: React.FC<SettingsProps> = ({
 
         {/* AI Response Style */}
         <div className="space-y-2 pt-2">
-          <label className="block text-xs font-mono text-cyan-300">
+          <label className="block text-xs font-mono text-purple-300">
             NEO Response Persona & Tone
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -179,8 +179,8 @@ export const Settings: React.FC<SettingsProps> = ({
                 onClick={() => handleChange('aiResponseStyle', style.id as ResponseStyle)}
                 className={`py-2 px-3 rounded-xl text-xs font-mono border text-center transition-all ${
                   localSettings.aiResponseStyle === style.id
-                    ? 'bg-cyan-500 text-black font-bold border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-cyan-500/30'
+                    ? 'bg-purple-500 text-black font-bold border-purple-400 shadow-[0_0_15px_rgba(92,6,212,0.4)]'
+                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-purple-500/30'
                 }`}
               >
                 {style.label}
@@ -192,7 +192,7 @@ export const Settings: React.FC<SettingsProps> = ({
         {/* Creativity Slider */}
         <div className="space-y-2 pt-2">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-cyan-300">Creativity & Neural Temperature</span>
+            <span className="text-purple-300">Creativity & Neural Temperature</span>
             <span className="text-white font-bold">{localSettings.creativityLevel.toFixed(1)}</span>
           </div>
           <input
@@ -202,7 +202,7 @@ export const Settings: React.FC<SettingsProps> = ({
             step="0.1"
             value={localSettings.creativityLevel}
             onChange={(e) => handleChange('creativityLevel', parseFloat(e.target.value))}
-            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-purple-400"
           />
           <div className="flex justify-between text-[10px] font-mono text-slate-500">
             <span>0.0 (Deterministic / Exact)</span>
@@ -214,57 +214,57 @@ export const Settings: React.FC<SettingsProps> = ({
         {/* Streaming Mode Toggle */}
         <div className="flex items-center justify-between pt-2">
           <div>
-            <span className="text-xs font-mono text-cyan-300 block">Real-Time Streaming Responses</span>
+            <span className="text-xs font-mono text-purple-300 block">Real-Time Streaming Responses</span>
             <span className="text-[11px] text-slate-400">Stream words progressively as NEO generates them</span>
           </div>
           <input
             type="checkbox"
             checked={localSettings.streamResponses}
             onChange={(e) => handleChange('streamResponses', e.target.checked)}
-            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-cyan-400 cursor-pointer"
+            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-purple-400 cursor-pointer"
           />
         </div>
       </div>
 
       {/* SECTION 2: VOICE & AUDIO SYNTHESIS */}
-      <div className="p-6 rounded-3xl neo-glass-card border border-cyan-500/20 space-y-5">
+      <div className="p-6 rounded-3xl neo-glass-card border border-purple-500/20 space-y-5">
         <div className="flex items-center gap-2.5 text-sm font-bold font-orbitron text-white border-b border-slate-800 pb-3">
-          <Volume2 size={18} className="text-cyan-400" />
+          <Volume2 size={18} className="text-purple-400" />
           <span>VOICE & ACOUSTIC SETTINGS</span>
         </div>
 
         {/* Auto Speak Toggle */}
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs font-mono text-cyan-300 block">Auto-Read AI Responses (Text-to-Speech)</span>
+            <span className="text-xs font-mono text-purple-300 block">Auto-Read AI Responses (Text-to-Speech)</span>
             <span className="text-[11px] text-slate-400">Automatically read NEO's answers aloud when received</span>
           </div>
           <input
             type="checkbox"
             checked={localSettings.autoSpeak}
             onChange={(e) => handleChange('autoSpeak', e.target.checked)}
-            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-cyan-400 cursor-pointer"
+            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-purple-400 cursor-pointer"
           />
         </div>
 
         {/* Sound Effects FX */}
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs font-mono text-cyan-300 block">Futuristic UI Sound Effects</span>
+            <span className="text-xs font-mono text-purple-300 block">Futuristic UI Sound Effects</span>
             <span className="text-[11px] text-slate-400">Procedural Web Audio chimes for core clicks, mic, and sends</span>
           </div>
           <input
             type="checkbox"
             checked={localSettings.soundEffects}
             onChange={(e) => handleChange('soundEffects', e.target.checked)}
-            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-cyan-400 cursor-pointer"
+            className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-purple-400 cursor-pointer"
           />
         </div>
 
         {/* Voice Speed */}
         <div className="space-y-2 pt-2">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-cyan-300">Speech Reading Rate</span>
+            <span className="text-purple-300">Speech Reading Rate</span>
             <span className="text-white font-bold">{localSettings.voiceSpeed}x</span>
           </div>
           <input
@@ -274,15 +274,15 @@ export const Settings: React.FC<SettingsProps> = ({
             step="0.1"
             value={localSettings.voiceSpeed}
             onChange={(e) => handleChange('voiceSpeed', parseFloat(e.target.value))}
-            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-purple-400"
           />
         </div>
       </div>
 
       {/* SECTION 3: GENERAL & DATA MANAGEMENT */}
-      <div className="p-6 rounded-3xl neo-glass-card border border-cyan-500/20 space-y-5">
+      <div className="p-6 rounded-3xl neo-glass-card border border-purple-500/20 space-y-5">
         <div className="flex items-center gap-2.5 text-sm font-bold font-orbitron text-white border-b border-slate-800 pb-3">
-          <Database size={18} className="text-cyan-400" />
+          <Database size={18} className="text-purple-400" />
           <span>GENERAL & DATA MANAGEMENT</span>
         </div>
 

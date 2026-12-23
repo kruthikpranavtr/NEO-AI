@@ -81,7 +81,7 @@ export const History: React.FC<HistoryProps> = ({
 
     return (
       <div className="space-y-3 mb-6">
-        <div className="flex items-center gap-2 text-xs font-mono text-cyan-400/80 uppercase tracking-widest px-1">
+        <div className="flex items-center gap-2 text-xs font-mono text-purple-400/80 uppercase tracking-widest px-1">
           <Calendar size={13} />
           <span>{title} ({items.length})</span>
         </div>
@@ -98,12 +98,12 @@ export const History: React.FC<HistoryProps> = ({
                   soundFX.playRipple();
                   onSelectConversation(c.id);
                 }}
-                className="group relative p-4 rounded-2xl neo-glass-card hover:border-cyan-500/40 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] transition-all cursor-pointer flex flex-col justify-between"
+                className="group relative p-4 rounded-2xl neo-glass-card hover:border-purple-500/40 hover:shadow-[0_0_20px_rgba(92,6,212,0.2)] transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <div className="p-2 rounded-xl bg-slate-900 border border-cyan-500/20 text-cyan-400 group-hover:border-cyan-400/40">
+                      <div className="p-2 rounded-xl bg-slate-900 border border-purple-500/20 text-purple-400 group-hover:border-purple-400/40">
                         <MessageSquare size={16} />
                       </div>
                       {isEditing ? (
@@ -120,10 +120,10 @@ export const History: React.FC<HistoryProps> = ({
                           }}
                           onClick={(e) => e.stopPropagation()}
                           autoFocus
-                          className="bg-slate-950 border border-cyan-500 rounded px-2 py-1 text-sm text-cyan-200 w-full focus:outline-none"
+                          className="bg-slate-950 border border-purple-500 rounded px-2 py-1 text-sm text-purple-200 w-full focus:outline-none"
                         />
                       ) : (
-                        <h3 className="text-sm font-semibold font-space text-slate-100 group-hover:text-cyan-300 transition-colors truncate">
+                        <h3 className="text-sm font-semibold font-space text-slate-100 group-hover:text-purple-300 transition-colors truncate">
                           {c.title || 'Untitled Conversation'}
                         </h3>
                       )}
@@ -131,7 +131,7 @@ export const History: React.FC<HistoryProps> = ({
 
                     <ArrowRight
                       size={16}
-                      className="text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all flex-shrink-0"
+                      className="text-slate-600 group-hover:text-purple-400 group-hover:translate-x-1 transition-all flex-shrink-0"
                     />
                   </div>
 
@@ -158,7 +158,7 @@ export const History: React.FC<HistoryProps> = ({
                         setEditingId(c.id);
                         setEditTitle(c.title);
                       }}
-                      className="p-1 rounded text-slate-400 hover:text-cyan-300 hover:bg-slate-800"
+                      className="p-1 rounded text-slate-400 hover:text-purple-300 hover:bg-slate-800"
                       title="Rename"
                     >
                       <Edit3 size={13} />
@@ -166,7 +166,7 @@ export const History: React.FC<HistoryProps> = ({
                     <button
                       type="button"
                       onClick={(e) => handleExport(c, e)}
-                      className="p-1 rounded text-slate-400 hover:text-cyan-300 hover:bg-slate-800"
+                      className="p-1 rounded text-slate-400 hover:text-purple-300 hover:bg-slate-800"
                       title="Export JSON"
                     >
                       <Download size={13} />
@@ -196,9 +196,9 @@ export const History: React.FC<HistoryProps> = ({
     <div id="neo-history-page" className="max-w-5xl mx-auto px-4 py-8 select-none">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-cyan-500/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-purple-500/15">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase tracking-widest mb-1">
+          <div className="flex items-center gap-2 text-xs font-mono text-purple-400 uppercase tracking-widest mb-1">
             <Sparkles size={14} />
             <span>SESSION ARCHIVES</span>
           </div>
@@ -257,7 +257,7 @@ export const History: React.FC<HistoryProps> = ({
             placeholder="Search all conversations and messages..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#080d1e] border border-cyan-500/20 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(6,182,212,0.2)] font-space"
+            className="w-full bg-[#081b1e] border border-purple-500/20 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-400 focus:shadow-[0_0_15px_rgba(92,6,212,0.2)] font-space"
           />
         </div>
       </div>

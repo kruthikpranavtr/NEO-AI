@@ -559,11 +559,11 @@ export default function App() {
   }
 
   return (
-    <div id="neo-root-app" className="relative flex h-screen w-screen overflow-hidden bg-[#05070a] bg-cyber-grid text-slate-100 font-space selection:bg-cyan-500 selection:text-black">
+    <div id="neo-root-app" className="relative flex h-screen w-screen overflow-hidden bg-[#05090a] bg-cyber-grid text-slate-100 font-space selection:bg-purple-500 selection:text-black">
       
       {/* Background Cyber Ambient Lights */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Collapsible Sidebar */}
       <Sidebar

@@ -135,7 +135,7 @@ export const AICore: React.FC<AICoreProps> = ({
 
     // 1. Initialize Constellation Cloud Nodes
     const nodes: ConstellationNode[] = [];
-    const colors = ['#ffffff', '#38bdf8', '#22d3ee', '#67e8f9', '#7dd3fc', '#0284c7', '#93c5fd'];
+    const colors = ['#ffffff', '#8838f8', '#7722ee', '#a467f9', '#b27dfc', '#02adc7', '#93effd'];
 
     for (let i = 0; i < nodeCount; i++) {
       const radius = orbitScale * (0.35 + Math.random() * 0.85);
@@ -177,8 +177,8 @@ export const AICore: React.FC<AICoreProps> = ({
         rotZ: -0.32,
         rx: orbitScale * 1.35,
         ry: orbitScale * 0.46,
-        color: '#06b6d4',
-        glowColor: 'rgba(34, 211, 238, 0.9)',
+        color: '#5c06d4',
+        glowColor: 'rgba(119, 34, 238, 0.9)',
         speed: 0.012,
         satelliteAngle: 0.4,
         satelliteCount: 3,
@@ -190,8 +190,8 @@ export const AICore: React.FC<AICoreProps> = ({
         rotZ: 0.72,
         rx: orbitScale * 1.38,
         ry: orbitScale * 0.44,
-        color: '#38bdf8',
-        glowColor: 'rgba(56, 189, 248, 0.9)',
+        color: '#8838f8',
+        glowColor: 'rgba(136, 56, 248, 0.9)',
         speed: -0.015,
         satelliteAngle: Math.PI / 2,
         satelliteCount: 2,
@@ -203,8 +203,8 @@ export const AICore: React.FC<AICoreProps> = ({
         rotZ: 1.45,
         rx: orbitScale * 1.32,
         ry: orbitScale * 0.42,
-        color: '#67e8f9',
-        glowColor: 'rgba(103, 232, 249, 0.9)',
+        color: '#a467f9',
+        glowColor: 'rgba(164, 103, 249, 0.9)',
         speed: 0.018,
         satelliteAngle: Math.PI,
         satelliteCount: 3,
@@ -231,27 +231,27 @@ export const AICore: React.FC<AICoreProps> = ({
       let speedMult = 1.0;
       let pulseMultiplier = 1.0;
       let coreScale = 1.0;
-      let auraColor = 'rgba(6, 182, 212, 0.4)';
+      let auraColor = 'rgba(92, 6, 212, 0.4)';
       let warmHaloAlpha = 0.3;
 
       if (state === 'listening') {
         speedMult = 1.8;
         pulseMultiplier = 1.0 + Math.sin(time * 6) * 0.16;
         coreScale = 1.22 + Math.sin(time * 8) * 0.1;
-        auraColor = 'rgba(34, 211, 238, 0.8)';
+        auraColor = 'rgba(119, 34, 238, 0.8)';
         warmHaloAlpha = 0.55;
       } else if (state === 'thinking') {
         speedMult = 2.6;
         pulseMultiplier = 1.0 + Math.cos(time * 10) * 0.22;
         coreScale = 1.15 + Math.sin(time * 12) * 0.12;
-        auraColor = 'rgba(56, 189, 248, 0.9)';
+        auraColor = 'rgba(136, 56, 248, 0.9)';
         warmHaloAlpha = 0.4;
       } else if (state === 'speaking') {
         speedMult = 1.5;
         const voiceWave = Math.sin(time * 7) * 0.45 + Math.sin(time * 13) * 0.25;
         pulseMultiplier = 1.0 + voiceWave * 0.2;
         coreScale = 1.2 + voiceWave * 0.15;
-        auraColor = 'rgba(14, 165, 233, 0.85)';
+        auraColor = 'rgba(105, 14, 233, 0.85)';
         warmHaloAlpha = 0.5;
       } else if (state === 'error') {
         speedMult = 0.7;
@@ -275,8 +275,8 @@ export const AICore: React.FC<AICoreProps> = ({
         activeOrbitScale * 1.5
       );
       bgAura.addColorStop(0, auraColor);
-      bgAura.addColorStop(0.3, 'rgba(6, 182, 212, 0.15)');
-      bgAura.addColorStop(0.7, 'rgba(2, 132, 199, 0.06)');
+      bgAura.addColorStop(0.3, 'rgba(92, 6, 212, 0.15)');
+      bgAura.addColorStop(0.7, 'rgba(2, 173, 199, 0.06)');
       bgAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = bgAura;
@@ -372,7 +372,7 @@ export const AICore: React.FC<AICoreProps> = ({
               ctx.strokeStyle =
                 state === 'error'
                   ? `rgba(244, 63, 94, ${lineAlpha})`
-                  : `rgba(56, 189, 248, ${lineAlpha})`;
+                  : `rgba(136, 56, 248, ${lineAlpha})`;
               ctx.stroke();
             }
           }
@@ -453,9 +453,9 @@ export const AICore: React.FC<AICoreProps> = ({
         centerY,
         haloR
       );
-      haloGrad.addColorStop(0, `rgba(217, 119, 6, ${warmHaloAlpha})`); // soft golden/amber halo edge
-      haloGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.4)');
-      haloGrad.addColorStop(0.7, 'rgba(6, 182, 212, 0.15)');
+      haloGrad.addColorStop(0, `rgba(217, 6, 129, ${warmHaloAlpha})`); // soft golden/amber halo edge
+      haloGrad.addColorStop(0.35, 'rgba(105, 14, 233, 0.4)');
+      haloGrad.addColorStop(0.7, 'rgba(92, 6, 212, 0.15)');
       haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = haloGrad;
@@ -476,19 +476,19 @@ export const AICore: React.FC<AICoreProps> = ({
         sphereGrad.addColorStop(0, '#ffffff');
         sphereGrad.addColorStop(0.25, '#ffe4e6');
         sphereGrad.addColorStop(0.55, '#f43f5e');
-        sphereGrad.addColorStop(0.9, '#9f1239');
-        sphereGrad.addColorStop(1, 'rgba(159, 18, 57, 0)');
+        sphereGrad.addColorStop(0.9, '#9f1264');
+        sphereGrad.addColorStop(1, 'rgba(159, 18, 100, 0)');
       } else {
         sphereGrad.addColorStop(0, '#ffffff'); // Pure white nucleus
         sphereGrad.addColorStop(0.2, '#ffffff');
-        sphereGrad.addColorStop(0.38, '#67e8f9'); // Bright cyan
-        sphereGrad.addColorStop(0.65, '#0ea5e9'); // Vivid electric blue
-        sphereGrad.addColorStop(0.92, '#0284c7'); // Deep neon blue
-        sphereGrad.addColorStop(1, 'rgba(2, 132, 199, 0.1)');
+        sphereGrad.addColorStop(0.38, '#a467f9'); // Bright cyan
+        sphereGrad.addColorStop(0.65, '#690ee9'); // Vivid electric blue
+        sphereGrad.addColorStop(0.92, '#02adc7'); // Deep neon blue
+        sphereGrad.addColorStop(1, 'rgba(2, 173, 199, 0.1)');
       }
 
       ctx.fillStyle = sphereGrad;
-      ctx.shadowColor = state === 'error' ? '#f43f5e' : '#0ea5e9';
+      ctx.shadowColor = state === 'error' ? '#f43f5e' : '#690ee9';
       ctx.shadowBlur = size === 'hero' ? 32 : 18;
       ctx.beginPath();
       ctx.arc(centerX, centerY, coreR, 0, Math.PI * 2);
@@ -513,7 +513,7 @@ export const AICore: React.FC<AICoreProps> = ({
         if (n.hasHalo && size !== 'mini') {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.size * 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+          ctx.fillStyle = 'rgba(136, 56, 248, 0.15)';
           ctx.fill();
         }
 
@@ -541,9 +541,9 @@ export const AICore: React.FC<AICoreProps> = ({
 
         ctx.beginPath();
         ctx.arc(centerX, centerY, ripple.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(103, 232, 249, ${ripple.alpha})`;
+        ctx.strokeStyle = `rgba(164, 103, 249, ${ripple.alpha})`;
         ctx.lineWidth = 2.2;
-        ctx.shadowColor = '#38bdf8';
+        ctx.shadowColor = '#8838f8';
         ctx.shadowBlur = 16;
         ctx.stroke();
       }
@@ -567,15 +567,15 @@ export const AICore: React.FC<AICoreProps> = ({
   const getStatusInfo = () => {
     switch (state) {
       case 'listening':
-        return { label: 'LISTENING...', color: 'text-cyan-400 border-cyan-500/40 bg-cyan-950/40' };
+        return { label: 'LISTENING...', color: 'text-purple-400 border-purple-500/40 bg-purple-950/40' };
       case 'thinking':
-        return { label: 'THINKING...', color: 'text-blue-400 border-blue-500/40 bg-blue-950/40' };
+        return { label: 'THINKING...', color: 'text-cyan-400 border-cyan-500/40 bg-cyan-950/40' };
       case 'speaking':
         return { label: 'SPEAKING...', color: 'text-emerald-400 border-emerald-500/40 bg-emerald-950/40' };
       case 'error':
         return { label: 'SYSTEM ALERT', color: 'text-rose-400 border-rose-500/40 bg-rose-950/40' };
       default:
-        return { label: 'NEO ACTIVE', color: 'text-slate-400 border-cyan-900/30 bg-slate-900/40' };
+        return { label: 'NEO ACTIVE', color: 'text-slate-400 border-purple-900/30 bg-slate-900/40' };
     }
   };
 
@@ -609,14 +609,14 @@ export const AICore: React.FC<AICoreProps> = ({
           <span
             className={`w-2 h-2 rounded-full ${
               state === 'listening'
-                ? 'bg-cyan-400 animate-ping'
+                ? 'bg-purple-400 animate-ping'
                 : state === 'thinking'
-                ? 'bg-blue-400 animate-pulse'
+                ? 'bg-cyan-400 animate-pulse'
                 : state === 'speaking'
                 ? 'bg-emerald-400 animate-bounce'
                 : state === 'error'
                 ? 'bg-rose-500 animate-pulse'
-                : 'bg-cyan-500/70'
+                : 'bg-purple-500/70'
             }`}
           />
           <span>{status.label}</span>

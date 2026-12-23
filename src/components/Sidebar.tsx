@@ -92,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         id="neo-sidebar"
         className={`
           fixed lg:static top-0 left-0 bottom-0 z-50
-          w-72 sm:w-80 bg-[#050917]/95 backdrop-blur-2xl border-r border-cyan-500/20
+          w-72 sm:w-80 bg-[#051517]/95 backdrop-blur-2xl border-r border-purple-500/20
           flex flex-col justify-between transition-transform duration-300 ease-in-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full lg:-translate-x-full lg:w-0 lg:border-r-0'}
         `}
@@ -101,23 +101,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex flex-col h-full overflow-hidden p-4">
           
           {/* Header Row in Sidebar */}
-          <div className="flex items-center justify-between pb-3 border-b border-cyan-500/15">
+          <div className="flex items-center justify-between pb-3 border-b border-purple-500/15">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+              <div className="w-8 h-8 rounded-lg bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-purple-400">
                 <Cpu size={18} />
               </div>
               <div>
                 <h2 className="font-orbitron font-bold text-base text-white tracking-widest">
                   NEO CORE
                 </h2>
-                <span className="text-[10px] font-mono text-cyan-400/80">AI NAVIGATION</span>
+                <span className="text-[10px] font-mono text-purple-400/80">AI NAVIGATION</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={onToggle}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-purple-400 hover:bg-slate-800 transition-colors"
               title="Close Sidebar"
             >
               <ChevronLeft size={20} />
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               soundFX.playRipple();
               onNewChat();
             }}
-            className="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 via-cyan-500 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-slate-950 font-bold font-space flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_25px_rgba(6,182,212,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+            className="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-purple-500 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-slate-950 font-bold font-space flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(92,6,212,0.35)] hover:shadow-[0_0_25px_rgba(92,6,212,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
           >
             <Plus size={18} className="stroke-[3]" />
             <span className="tracking-wide">New Chat</span>
@@ -145,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onNavigate('home')}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono transition-all ${
                 activePage === 'home'
-                  ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
+                  ? 'bg-purple-950/60 text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(92,6,212,0.2)]'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
               }`}
             >
@@ -158,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onNavigate('chat')}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono transition-all ${
                 activePage === 'chat'
-                  ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
+                  ? 'bg-purple-950/60 text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(92,6,212,0.2)]'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
               }`}
             >
@@ -175,7 +175,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               placeholder="Search conversations..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#080d1e] border border-cyan-500/15 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/40 font-space"
+              className="w-full bg-[#081b1e] border border-purple-500/15 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500/40 font-space"
             />
             {searchQuery && (
               <button
@@ -190,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Recent Chats Section */}
           <div className="flex-1 overflow-y-auto pr-1 mt-2 space-y-1">
-            <div className="flex items-center justify-between px-1 py-1 text-[11px] font-mono text-cyan-400/70 uppercase tracking-wider">
+            <div className="flex items-center justify-between px-1 py-1 text-[11px] font-mono text-purple-400/70 uppercase tracking-wider">
               <span>Recent Chats ({filteredConversations.length})</span>
             </div>
 
@@ -212,14 +212,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`group relative flex items-center justify-between p-2.5 rounded-xl text-xs cursor-pointer transition-all ${
                       isActive
-                        ? 'bg-cyan-950/70 border border-cyan-500/40 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.15)] font-medium'
+                        ? 'bg-purple-950/70 border border-purple-500/40 text-purple-200 shadow-[0_0_12px_rgba(92,6,212,0.15)] font-medium'
                         : 'hover:bg-slate-900/80 text-slate-300 border border-transparent hover:border-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 flex-1 min-w-0 pr-2">
                       <MessageSquare
                         size={14}
-                        className={`flex-shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-cyan-400'}`}
+                        className={`flex-shrink-0 ${isActive ? 'text-purple-400' : 'text-slate-500 group-hover:text-purple-400'}`}
                       />
                       {isEditing ? (
                         <div className="flex items-center gap-1 w-full" onClick={(e) => e.stopPropagation()}>
@@ -232,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               if (e.key === 'Escape') cancelRename(e as unknown as React.MouseEvent);
                             }}
                             autoFocus
-                            className="bg-slate-950 border border-cyan-500 rounded px-1.5 py-0.5 text-xs text-cyan-200 w-full focus:outline-none"
+                            className="bg-slate-950 border border-purple-500 rounded px-1.5 py-0.5 text-xs text-purple-200 w-full focus:outline-none"
                           />
                           <button
                             type="button"
@@ -260,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <button
                           type="button"
                           onClick={(e) => startRename(c, e)}
-                          className="text-slate-500 hover:text-cyan-300 p-1 rounded hover:bg-slate-800"
+                          className="text-slate-500 hover:text-purple-300 p-1 rounded hover:bg-slate-800"
                           title="Rename chat"
                         >
                           <Edit3 size={12} />
@@ -282,13 +282,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Bottom Footer Navigation */}
-          <div className="pt-3 mt-auto border-t border-cyan-500/15 space-y-1">
+          <div className="pt-3 mt-auto border-t border-purple-500/15 space-y-1">
             <button
               type="button"
               onClick={() => onNavigate('history')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-mono transition-all ${
                 activePage === 'history'
-                  ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/40'
+                  ? 'bg-purple-950/60 text-purple-300 border border-purple-500/40'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
               }`}
             >
@@ -301,7 +301,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onNavigate('profile')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-mono transition-all ${
                 activePage === 'profile'
-                  ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/40'
+                  ? 'bg-purple-950/60 text-purple-300 border border-purple-500/40'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
               }`}
             >
@@ -314,7 +314,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onNavigate('settings')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-mono transition-all ${
                 activePage === 'settings'
-                  ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/40'
+                  ? 'bg-purple-950/60 text-purple-300 border border-purple-500/40'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
               }`}
             >

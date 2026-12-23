@@ -60,15 +60,15 @@ export const Home: React.FC<HomeProps> = ({
   const getIcon = (name: string) => {
     switch (name) {
       case 'BrainCircuit':
-        return <BrainCircuit size={18} className="text-cyan-400" />;
+        return <BrainCircuit size={18} className="text-purple-400" />;
       case 'Code2':
-        return <Code2 size={18} className="text-blue-400" />;
+        return <Code2 size={18} className="text-cyan-400" />;
       case 'Sparkles':
-        return <Sparkles size={18} className="text-cyan-300" />;
+        return <Sparkles size={18} className="text-purple-300" />;
       case 'BookOpen':
-        return <BookOpen size={18} className="text-teal-300" />;
+        return <BookOpen size={18} className="text-purple-300" />;
       default:
-        return <Lightbulb size={18} className="text-cyan-400" />;
+        return <Lightbulb size={18} className="text-purple-400" />;
     }
   };
 
@@ -78,18 +78,18 @@ export const Home: React.FC<HomeProps> = ({
       className="relative min-h-full flex flex-col items-center justify-center px-4 py-8 sm:py-12 max-w-5xl mx-auto select-none"
     >
       {/* Background Cyber Glow & Radial flare */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* 1. BRANDING & HEADER */}
       <div className="text-center space-y-2 mb-2 z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/50 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-widest uppercase mb-1">
-          <Zap size={13} className="text-cyan-400" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/50 border border-purple-500/30 text-purple-300 text-xs font-mono tracking-widest uppercase mb-1">
+          <Zap size={13} className="text-purple-400" />
           <span>NEURAL COGNITION SYSTEM</span>
         </div>
         <h1 className="font-orbitron font-black text-4xl sm:text-6xl tracking-[0.3em] text-white text-glow-cyan">
           N E O
         </h1>
-        <p className="font-space font-medium text-sm sm:text-base text-cyan-300/80 tracking-widest uppercase">
+        <p className="font-space font-medium text-sm sm:text-base text-purple-300/80 tracking-widest uppercase">
           Your Intelligent AI Assistant
         </p>
       </div>
@@ -118,7 +118,7 @@ export const Home: React.FC<HomeProps> = ({
       {/* 3. GREETING */}
       <div className="text-center mt-3 mb-6 z-10 space-y-1">
         <h2 className="text-xl sm:text-2xl font-bold font-space text-slate-100">
-          "Hello, I'm <span className="text-cyan-400 text-glow-cyan">NEO</span>."
+          "Hello, I'm <span className="text-purple-400 text-glow-cyan">NEO</span>."
         </h2>
         <p className="text-sm sm:text-base text-slate-400">
           How can I assist your intelligence today?
@@ -136,19 +136,19 @@ export const Home: React.FC<HomeProps> = ({
               soundFX.playRipple();
               onSelectPrompt(item.prompt);
             }}
-            className="group relative text-left p-4 rounded-2xl neo-glass-card hover:border-cyan-400/50 hover:shadow-[0_0_25px_rgba(6,182,212,0.25)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            className="group relative text-left p-4 rounded-2xl neo-glass-card hover:border-purple-400/50 hover:shadow-[0_0_25px_rgba(92,6,212,0.25)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           >
             <div className="flex items-start justify-between">
-              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/20 group-hover:border-cyan-400/40 transition-colors">
+              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-purple-500/20 group-hover:border-purple-400/40 transition-colors">
                 {getIcon(item.icon)}
               </div>
               <ArrowRight
                 size={16}
-                className="text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all"
+                className="text-slate-600 group-hover:text-purple-400 group-hover:translate-x-1 transition-all"
               />
             </div>
             <div className="mt-3">
-              <h3 className="text-sm font-semibold font-space text-slate-200 group-hover:text-cyan-300 transition-colors">
+              <h3 className="text-sm font-semibold font-space text-slate-200 group-hover:text-purple-300 transition-colors">
                 {item.title}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">

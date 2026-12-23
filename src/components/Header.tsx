@@ -23,7 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       id="neo-top-header"
-      className="sticky top-0 z-30 w-full neo-glass border-b border-cyan-500/15 px-3 sm:px-6 py-3 flex items-center justify-between transition-all"
+      className="sticky top-0 z-30 w-full neo-glass border-b border-purple-500/15 px-3 sm:px-6 py-3 flex items-center justify-between transition-all"
     >
       {/* Left: Sidebar Toggle & Brand */}
       <div className="flex items-center gap-3">
@@ -31,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
           id="neo-mobile-menu-btn"
           type="button"
           onClick={onToggleSidebar}
-          className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-cyan-400 border border-cyan-500/20 hover:border-cyan-400 hover:shadow-[0_0_12px_rgba(6,182,212,0.3)] transition-all focus:outline-none"
+          className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-purple-400 border border-purple-500/20 hover:border-purple-400 hover:shadow-[0_0_12px_rgba(92,6,212,0.3)] transition-all focus:outline-none"
           title="Toggle Sidebar Menu"
           aria-label="Toggle Sidebar Menu"
         >
@@ -45,10 +45,10 @@ export const Header: React.FC<HeaderProps> = ({
           title="Return to NEO Home"
         >
           <div className="flex flex-col">
-            <span className="font-orbitron font-black text-xl sm:text-2xl tracking-[0.25em] text-white text-glow-cyan group-hover:text-cyan-300 transition-colors">
+            <span className="font-orbitron font-black text-xl sm:text-2xl tracking-[0.25em] text-white text-glow-cyan group-hover:text-purple-300 transition-colors">
               N E O
             </span>
-            <span className="text-[9px] font-mono tracking-widest text-cyan-400/80 uppercase hidden sm:block">
+            <span className="text-[9px] font-mono tracking-widest text-purple-400/80 uppercase hidden sm:block">
               Your Intelligent AI Assistant
             </span>
           </div>
@@ -56,26 +56,26 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Center: System Status Beacon */}
-      <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#070d1e] border border-cyan-500/20 shadow-inner">
+      <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#071b1e] border border-purple-500/20 shadow-inner">
         <div className="relative flex items-center justify-center w-3 h-3">
           <span
             className={`w-2 h-2 rounded-full ${
               coreState === 'listening'
-                ? 'bg-cyan-400 animate-ping'
+                ? 'bg-purple-400 animate-ping'
                 : coreState === 'thinking'
-                ? 'bg-blue-400 animate-pulse'
+                ? 'bg-cyan-400 animate-pulse'
                 : coreState === 'speaking'
                 ? 'bg-emerald-400 animate-bounce'
                 : coreState === 'error'
                 ? 'bg-rose-500'
-                : 'bg-cyan-500'
+                : 'bg-purple-500'
             }`}
           />
         </div>
         <span className="text-[11px] font-mono tracking-wider text-slate-300 uppercase">
-          CORE: <span className="text-cyan-400 font-bold">{coreState}</span>
+          CORE: <span className="text-purple-400 font-bold">{coreState}</span>
         </span>
-        <Activity size={12} className="text-cyan-400/70 ml-1" />
+        <Activity size={12} className="text-purple-400/70 ml-1" />
       </div>
 
       {/* Right: Sound FX Toggle, Status, Navigation Pills */}
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onToggleSound}
           className={`p-2 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-all ${
             soundEnabled
-              ? 'bg-cyan-950/40 text-cyan-300 border-cyan-500/30 hover:border-cyan-400'
+              ? 'bg-purple-950/40 text-purple-300 border-purple-500/30 hover:border-purple-400'
               : 'bg-slate-900/60 text-slate-500 border-slate-800 hover:text-slate-300'
           }`}
           title={soundEnabled ? 'Mute Sci-Fi Audio FX' : 'Enable Sci-Fi Audio FX'}

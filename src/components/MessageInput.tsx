@@ -57,8 +57,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   return (
     <div id="neo-message-input-wrapper" className="w-full max-w-4xl mx-auto px-2 sm:px-4 pb-4">
       {/* Outer Glow Container */}
-      <div className="relative rounded-2xl p-[1px] bg-gradient-to-r from-cyan-500/30 via-blue-500/20 to-cyan-500/30 shadow-[0_0_25px_rgba(6,182,212,0.15)] focus-within:shadow-[0_0_35px_rgba(6,182,212,0.35)] focus-within:from-cyan-400 focus-within:to-blue-500 transition-all duration-300">
-        <div className="rounded-2xl bg-[#080e1e]/90 backdrop-blur-xl border border-cyan-500/20 p-2 sm:p-3 flex flex-col gap-2">
+      <div className="relative rounded-2xl p-[1px] bg-gradient-to-r from-purple-500/30 via-cyan-500/20 to-purple-500/30 shadow-[0_0_25px_rgba(92,6,212,0.15)] focus-within:shadow-[0_0_35px_rgba(92,6,212,0.35)] focus-within:from-purple-400 focus-within:to-cyan-500 transition-all duration-300">
+        <div className="rounded-2xl bg-[#081b1e]/90 backdrop-blur-xl border border-purple-500/20 p-2 sm:p-3 flex flex-col gap-2">
           
           {/* Main Input Row */}
           <div className="flex items-end gap-2">
@@ -107,7 +107,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 ${
                   !input.trim() || isThinking
                     ? 'bg-slate-800/60 text-slate-600 cursor-not-allowed border border-slate-700/50'
-                    : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold hover:shadow-[0_0_20px_rgba(6,182,212,0.6)] hover:scale-105 active:scale-95 cursor-pointer'
+                    : 'bg-gradient-to-r from-purple-500 to-cyan-600 text-slate-950 font-bold hover:shadow-[0_0_20px_rgba(92,6,212,0.6)] hover:scale-105 active:scale-95 cursor-pointer'
                 }
               `}
             >
@@ -118,8 +118,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           {/* Sub-bar with Shortcuts & Model indicator */}
           <div className="flex items-center justify-between px-2 pt-1 border-t border-slate-800/80 text-[11px] text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 font-mono text-cyan-400/80 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40">
-                <Sparkles size={11} className="text-cyan-400" />
+              <span className="flex items-center gap-1 font-mono text-purple-400/80 bg-purple-950/40 px-2 py-0.5 rounded border border-purple-800/40">
+                <Sparkles size={11} className="text-purple-400" />
                 <span>{selectedModel}</span>
               </span>
               <span className="hidden sm:inline text-slate-500">
