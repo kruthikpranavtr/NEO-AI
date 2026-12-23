@@ -25,9 +25,9 @@ const SUGGESTIONS: SuggestionPrompt[] = [
   },
   {
     id: 's-2',
-    title: 'Help Me Code',
-    subtitle: 'Write & debug TypeScript algorithms',
-    prompt: 'Write a high-performance, fully-typed TypeScript priority queue data structure with complete unit test cases and explanations.',
+    title: 'Build a Website',
+    subtitle: 'See it live here, then download it',
+    prompt: 'Build a website for a small coffee shop in Coimbatore with a menu, opening hours and an order form.',
     icon: 'Code2',
     category: 'code',
   },

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Copy, Check, Terminal } from 'lucide-react';
+import { Copy, Check, Download, Terminal } from 'lucide-react';
+import { fileName, save } from '../services/site';
 import Prism from 'prismjs';
 // Common prism languages
 import 'prismjs/components/prism-javascript';
@@ -26,8 +27,13 @@ interface MarkdownRendererProps {
 const CodeBlock: React.FC<{
   language: string;
   codeString: string;
-}> = ({ language, codeString }) => {
+  info: string;
+}> = ({ language, codeString, info }) => {
   const [copied, setCopied] = useState(false);
+  // Long files start closed, so the chat stays readable and typing them out stays fast
+  const lines = codeString.split('\n').length;
+  const [open, setOpen] = useState(lines <= 60);
+  const name = fileName(language, info);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(codeString);
@@ -37,7 +43,7 @@ const CodeBlock: React.FC<{
 
   // Syntax highlight with Prism
   let highlightedHtml = '';
-  try {
+  if (open) try {
     const validLang = Prism.languages[language] ? language : 'javascript';
     highlightedHtml = Prism.highlight(
       codeString,
@@ -51,13 +57,22 @@ const CodeBlock: React.FC<{
   return (
     <div className="my-3 rounded-xl overflow-hidden border border-purple-500/20 bg-[#041417] shadow-lg shadow-black/40">
       {/* Code Header Bar */}
-      <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#082226] border-b border-purple-500/15 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 px-3.5 py-1.5 bg-[#082226] border-b border-purple-500/15 text-xs font-mono">
         <div className="flex items-center gap-2 text-purple-400">
           <Terminal size={13} className="text-purple-400" />
           <span className="uppercase text-[11px] font-semibold tracking-wider text-purple-300">
-            {language || 'code'}
+            {info ? name : language || 'code'}
           </span>
         </div>
+        <div className="flex items-center gap-1">
+        {lines > 60 && (
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="text-slate-300 hover:text-purple-300 px-2 py-1 rounded text-[11px]">
+            {open ? 'Hide code' : `Show ${lines} lines`}
+          </button>
+        )}
+        <button type="button" onClick={() => save(name, codeString)} className="text-slate-300 hover:text-purple-300 px-2 py-1 rounded" title={`Download ${name}`} aria-label={`Download ${name}`}>
+          <Download size={12} />
+        </button>
         <button
           type="button"
           onClick={handleCopy}
@@ -76,10 +91,11 @@ const CodeBlock: React.FC<{
             </>
           )}
         </button>
+        </div>
       </div>
 
       {/* Code Content */}
-      <pre className="p-3.5 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-slate-200 bg-[#031012]/90">
+      {open && <pre className="p-3.5 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-slate-200 bg-[#031012]/90">
         {highlightedHtml ? (
           <code
             className={`language-${language}`}
@@ -88,7 +104,7 @@ const CodeBlock: React.FC<{
         ) : (
           <code>{codeString}</code>
         )}
-      </pre>
+      </pre>}
     </div>
   );
 };
@@ -168,8 +184,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             </a>
           ),
           hr: () => <hr className="my-3 border-t border-purple-500/20" />,
-          code({ className, children, ...props }) {
-            const match = /language-(\w+)/.exec(className || '');
+          code({ className, children, node, ...props }) {
+            const match = /language-([\w+#-]+)/.exec(className || '');
             const isInline = !match && !String(children).includes('\n');
             const codeString = String(children).replace(/\n$/, '');
 
@@ -188,6 +204,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               <CodeBlock
                 language={match ? match[1] : ''}
                 codeString={codeString}
+                info={String((node?.data as { meta?: string } | undefined)?.meta || '')}
               />
             );
           },

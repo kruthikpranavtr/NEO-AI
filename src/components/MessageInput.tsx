@@ -23,7 +23,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   onToggleVoice,
   selectedModel,
   onChangeModel,
-  placeholder = 'Ask NEO anything... (e.g. Explain quantum computing, debug React code, solve math...)',
+  placeholder = 'Ask NEO anything, or: build a website for...',
 }) => {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);

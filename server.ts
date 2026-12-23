@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import dotenv from 'dotenv';
+import { BUILD_RULES, CODE_RULES, CONTINUE, isBuildRequest } from './builder.ts';
 
 dotenv.config();
 
@@ -9,12 +10,16 @@ dotenv.config();
 // visitor's own browser, so visitors never see each other's conversations.
 
 const app = express();
+// Behind the proxy of a hosting service the visitor's address is in a header (used for the message limit)
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3000;
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-pro-preview'];
 const MAX_MESSAGES = 40;
-const MAX_CHARS = 100_000;
+const MAX_CHARS = 300_000;
+const MAX_OUTPUT = 65_536; // the most that the Flash models write in one answer
+const MAX_PARTS = 4; // a long website can need more than one answer
 
 let client: GoogleGenAI | null = null;
 function getGenAI(): GoogleGenAI | null {
@@ -80,22 +85,31 @@ function readGrounding(meta: any) {
   };
 }
 
-function buildRequest(body: any) {
+function buildRequest(body: any, contents: Turn[]) {
+  const lastAnswer = [...contents].reverse().find((t) => t.role === 'model')?.parts[0].text;
+  const building = isBuildRequest(contents[contents.length - 1].parts[0].text, lastAnswer);
   const requested = MODELS.includes(body?.model) ? body.model : MODELS[0];
   const temperature = Number(body?.creativityLevel);
   const models = [...new Set([requested, ...MODELS.slice(0, 3)])];
-  // Every model with Google Search first; without it only when search fails everywhere
-  const attempts = [true, false].flatMap((live) => models.map((model) => ({ model, live })));
+  // Every model with Google Search first; without it only when search fails everywhere.
+  // Building a page needs no search.
+  const attempts = (building ? [false] : [true, false]).flatMap((live) => models.map((model) => ({ model, live })));
   return {
     attempts,
+    building,
     configFor: (live: boolean) => ({
       ...(live ? { tools: [{ googleSearch: {} }] } : {}),
-      systemInstruction: `You are NEO, a helpful AI assistant. ${PERSONAS[body?.style] || PERSONAS.balanced} Say so when you are not sure.\n\n${liveRules(live, body?.timeZone)}`,
+      systemInstruction: `You are NEO, a helpful AI assistant. ${PERSONAS[body?.style] || PERSONAS.balanced} Say so when you are not sure. Answer in the language of the user, also when that is Tamil or Tamil in English letters.\n\n${CODE_RULES}\n\n${building ? BUILD_RULES : liveRules(live, body?.timeZone)}`,
+      maxOutputTokens: MAX_OUTPUT,
       temperature: temperature >= 0 && temperature <= 1 ? temperature : 0.7,
       ...(body?.thinkingLevel === 'HIGH' ? { thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH } } : {}),
     }),
   };
 }
+
+const cutOff = (candidate: any) => candidate?.finishReason === 'MAX_TOKENS';
+const withoutFence = (text: string) => text.replace(/^\s*```[^\n`]*\n/, '');
+const continued = (contents: Turn[], text: string): Turn[] => [...contents, { role: 'model', parts: [{ text }] }, { role: 'user', parts: [{ text: CONTINUE }] }];
 
 /** A message people can act on. Provider details stay in the server log. */
 function explain(err: any): string {
@@ -129,12 +143,17 @@ app.post('/api/chat', async (req, res) => {
   const ai = getGenAI();
   if (!ai) return res.status(503).json({ error: NO_KEY });
 
-  const { attempts, configFor } = buildRequest(req.body);
+  const { attempts, building, configFor } = buildRequest(req.body, contents);
   let lastError: any;
   for (const { model, live } of attempts) {
     try {
-      const result = await ai.models.generateContent({ model, contents, config: configFor(live) });
-      if (result.text) return res.json({ response: result.text, model, live, ...readGrounding(result.candidates?.[0]?.groundingMetadata), tokensEstimate: result.usageMetadata?.totalTokenCount });
+      let result = await ai.models.generateContent({ model, contents, config: configFor(live) });
+      let text = result.text || '';
+      for (let part = 1; text && part < MAX_PARTS && cutOff(result.candidates?.[0]); part++) {
+        result = await ai.models.generateContent({ model, contents: continued(contents, text), config: configFor(live) });
+        text += withoutFence(result.text || '');
+      }
+      if (text) return res.json({ response: text, model, live: building ? undefined : live, ...readGrounding(result.candidates?.[0]?.groundingMetadata), tokensEstimate: result.usageMetadata?.totalTokenCount });
     } catch (err) {
       lastError = err;
       if ([401, 403].includes(Number((err as any)?.status))) break; // the key itself is the problem
@@ -157,23 +176,38 @@ app.post('/api/chat/stream', async (req, res) => {
   let closed = false;
   res.on('close', () => { closed = true; });
 
-  const { attempts, configFor } = buildRequest(req.body);
+  const { attempts, building, configFor } = buildRequest(req.body, contents);
   let lastError: any;
   for (const { model, live } of attempts) {
     let started = false;
     try {
-      const stream = await ai.models.generateContentStream({ model, contents, config: configFor(live) });
       let grounding: any;
-      for await (const chunk of stream) {
-        if (closed) return;
-        grounding = chunk.candidates?.[0]?.groundingMetadata || grounding;
-        if (chunk.text) {
-          started = true;
-          send({ chunk: chunk.text });
+      let text = '';
+      for (let part = 0, more = true; more && part < MAX_PARTS; part++) {
+        more = false;
+        const before = text.length;
+        let held = '';
+        const stream = await ai.models.generateContentStream({ model, contents: part ? continued(contents, text) : contents, config: configFor(live) });
+        for await (const chunk of stream) {
+          if (closed) return;
+          grounding = chunk.candidates?.[0]?.groundingMetadata || grounding;
+          more = more || cutOff(chunk.candidates?.[0]);
+          let piece = held + (chunk.text || '');
+          held = '';
+          // The rest of a cut-off answer sometimes starts with a new code fence, which would split the file
+          if (part && text.length === before && !/\n|.{60}/.test(piece)) { held = piece; continue; }
+          if (part && text.length === before) piece = withoutFence(piece);
+          if (piece) {
+            started = true;
+            text += piece;
+            send({ chunk: piece });
+          }
         }
+        if (held) { text += held; send({ chunk: held }); }
+        more = more && text.length > before;
       }
       if (started) {
-        send({ done: true, model, live, ...readGrounding(grounding) });
+        send({ done: true, model, live: building ? undefined : live, ...readGrounding(grounding) });
         return res.end();
       }
     } catch (err) {

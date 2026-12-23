@@ -104,6 +104,7 @@ export const Chat: React.FC<ChatProps> = ({
               message={msg}
               onRegenerate={onRegenerate}
               onDelete={onDeleteMessage}
+              onSend={coreState === 'thinking' ? undefined : onSendMessage}
               onSpeak={onSpeakText}
               onStopSpeaking={onStopSpeaking}
               isSpeakingThis={isSpeaking && speakingMessageText === msg.content}

@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Copy, Check, Volume2, RotateCcw, Trash2, Cpu, User, Pause } from 'lucide-react';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { SitePreview } from './SitePreview';
+import { readSite } from '../services/site';
 import { ChatMessage } from '../types';
 
 interface MessageProps {
   message: ChatMessage;
   onRegenerate?: (messageId: string) => void;
   onDelete?: (messageId: string) => void;
+  onSend?: (text: string) => void;
   onSpeak?: (text: string) => void;
   onStopSpeaking?: () => void;
   isSpeakingThis?: boolean;
@@ -16,12 +19,14 @@ export const Message: React.FC<MessageProps> = ({
   message,
   onRegenerate,
   onDelete,
+  onSend,
   onSpeak,
   onStopSpeaking,
   isSpeakingThis = false,
 }) => {
   const [copied, setCopied] = useState(false);
   const isUser = message.role === 'user';
+  const site = useMemo(() => (isUser ? [] : readSite(message.content)), [isUser, message.content]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(message.content);
@@ -58,7 +63,7 @@ export const Message: React.FC<MessageProps> = ({
 
       {/* Message Content Container */}
       <div
-        className={`max-w-[88%] sm:max-w-[80%] md:max-w-[72%] rounded-2xl p-4 sm:p-5 transition-all duration-300 ${
+        className={`${site.length ? 'w-full min-w-0' : 'max-w-[88%] sm:max-w-[80%] md:max-w-[72%]'} rounded-2xl p-4 sm:p-5 ${
           isUser
             ? 'bg-gradient-to-br from-purple-600/20 via-cyan-600/15 to-slate-900/80 border border-purple-500/30 text-slate-100 rounded-tr-sm shadow-[0_4px_20px_rgba(92,6,212,0.08)]'
             : 'neo-glass-card border border-purple-500/15 text-slate-200 rounded-tl-sm shadow-[0_4px_24px_rgba(0,0,0,0.4)]'
@@ -78,6 +83,8 @@ export const Message: React.FC<MessageProps> = ({
             <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
         </div>
+
+        {site.length > 0 && <SitePreview files={site} isWriting={message.isStreaming} onFix={onSend} />}
 
         {/* Message Body with Markdown */}
         <div className="prose prose-invert max-w-none text-sm sm:text-base leading-relaxed break-words font-space selection:bg-purple-500 selection:text-black">

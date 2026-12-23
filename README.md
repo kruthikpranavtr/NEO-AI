@@ -5,6 +5,8 @@ A voice and chat AI assistant with an animated "AI Core" sphere, powered by the 
 ## Features
 - Chat with streaming replies and Markdown rendering
 - Current facts are looked up with Google Search, with source links; an answer that could not be checked says so
+- Builds websites: ask "build a website for..." and it writes the complete files, shows them in a live preview (phone width, full screen, new tab) and gives a download. Ask for changes in the chat. If the page has an error, "Fix it" sends it back to NEO
+- Writes complete programs in other languages, with a download button for each file
 - Voice input
 - Remembers the earlier messages of a conversation
 - Conversation history, profile and settings, saved only in your own browser
