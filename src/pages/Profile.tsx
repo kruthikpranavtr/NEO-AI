@@ -24,8 +24,8 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
-  const [role, setRole] = useState(profile.role || 'AI Architect');
-  const [title, setTitle] = useState(profile.title || 'Senior Researcher');
+  const [role, setRole] = useState(profile.role);
+  const [title, setTitle] = useState(profile.title);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
@@ -63,7 +63,7 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
                   {profile.name}
                 </h1>
                 <p className="text-xs sm:text-sm font-mono text-purple-400">
-                  {profile.role} • {profile.title}
+                  {[profile.role, profile.title].filter(Boolean).join(' • ') || 'Add your details with Edit Profile'}
                 </p>
               </div>
 
@@ -80,7 +80,7 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2 text-xs font-mono text-slate-400">
               <span className="flex items-center gap-1.5">
                 <Mail size={13} className="text-purple-400" />
-                {profile.email}
+                {profile.email || 'No email added'}
               </span>
               <span className="flex items-center gap-1.5">
                 <Clock size={13} className="text-cyan-400" />
@@ -110,7 +110,6 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-[#031012] border border-purple-500/30 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-400"
-                required
               />
             </div>
             <div>
@@ -152,7 +151,7 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
         {saveSuccess && (
           <div className="mt-4 p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center gap-2">
             <Check size={14} />
-            <span>Profile successfully updated and synchronized!</span>
+            <span>Profile saved in this browser.</span>
           </div>
         )}
       </div>
@@ -221,12 +220,12 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-slate-300">
           <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
             <span className="text-purple-400 font-bold">PERSISTENCE TIER:</span>
-            <p className="text-slate-400">Durable JSON/SQLite database storage with automated state persistence.</p>
+            <p className="text-slate-400">Chats, settings and profile are saved only in this browser. Clearing browser data removes them.</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
             <span className="text-purple-400 font-bold">API KEY SECURITY:</span>
-            <p className="text-slate-400">Strictly server-side isolated. Zero client-side API key exposure.</p>
+            <p className="text-slate-400">The Gemini key stays on the server and is never sent to the browser.</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
@@ -236,7 +235,7 @@ export const Profile: React.FC<ProfileProps> = ({ profile, onUpdateProfile }) =>
 
           <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
             <span className="text-purple-400 font-bold">AI CORE VISUALS:</span>
-            <p className="text-slate-400">High-DPI 3D Projected WebGL/Canvas Particle Lattice with mouse physics.</p>
+            <p className="text-slate-400">Animated 3D particle sphere drawn on a canvas.</p>
           </div>
         </div>
       </div>

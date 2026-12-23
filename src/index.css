@@ -154,7 +154,7 @@ pre[class*="language-"] {
 .token.char,
 .token.builtin,
 .token.inserted {
-  color: #7722ee;
+  color: #b794ff;
 }
 
 .token.operator,

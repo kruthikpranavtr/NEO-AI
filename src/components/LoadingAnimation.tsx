@@ -82,7 +82,7 @@ export const LoadingAnimation: React.FC<LoadingAnimationProps> = ({
   );
 };
 
-export const ThinkingIndicator: React.FC<{ modelName?: string }> = ({ modelName = 'gemini-3.7-flash' }) => {
+export const ThinkingIndicator: React.FC<{ modelName?: string }> = ({ modelName = 'Gemini' }) => {
   return (
     <div id="neo-thinking-indicator" className="flex items-center gap-3 py-3 px-4 rounded-2xl neo-glass-card border border-purple-500/20 max-w-md my-4">
       <div className="relative flex items-center justify-center w-6 h-6">

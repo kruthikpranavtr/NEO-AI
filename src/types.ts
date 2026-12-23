@@ -4,7 +4,7 @@ export type PageView = 'home' | 'chat' | 'history' | 'profile' | 'settings';
 
 export type ResponseStyle = 'concise' | 'balanced' | 'comprehensive' | 'code-expert';
 
-export type AIModelType = 'gemini-flash-latest' | 'gemini-3.7-flash' | 'gemini-3.1-flash-lite' | 'gemini-3.1-pro-preview';
+export type AIModelType = 'gemini-3.8-flash' | 'gemini-3.5-flash-lite' | 'gemini-flash-latest' | 'gemini-3.1-pro-preview';
 
 export interface ChatMessage {
   id: string;
@@ -13,6 +13,7 @@ export interface ChatMessage {
   timestamp: string;
   model?: string;
   isStreaming?: boolean;
+  isError?: boolean;
   audioGenerated?: boolean;
   tokensEstimate?: number;
 }

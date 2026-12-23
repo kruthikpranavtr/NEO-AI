@@ -12,8 +12,9 @@ import {
   Layers,
   Bell,
 } from 'lucide-react';
-import { AIModelType, AppSettings, ResponseStyle } from '../types';
+import { AppSettings, ResponseStyle } from '../types';
 import { soundFX } from '../services/audioFx';
+import { DEFAULT_SETTINGS, MODELS } from '../services/storage';
 
 interface SettingsProps {
   settings: AppSettings;
@@ -39,20 +40,7 @@ export const Settings: React.FC<SettingsProps> = ({
   };
 
   const handleResetDefaults = () => {
-    const defaults: AppSettings = {
-      theme: 'futuristic-dark',
-      language: 'en',
-      soundEffects: true,
-      notifications: true,
-      aiResponseStyle: 'balanced',
-      aiModel: 'gemini-3.7-flash',
-      creativityLevel: 0.7,
-      autoSpeak: false,
-      voiceGender: 'female',
-      voiceSpeed: 1.0,
-      thinkingLevel: 'LOW',
-      streamResponses: true,
-    };
+    const defaults = DEFAULT_SETTINGS;
     setLocalSettings(defaults);
     onUpdateSettings(defaults);
     soundFX.playRipple();
@@ -110,38 +98,13 @@ export const Settings: React.FC<SettingsProps> = ({
             Selected Gemini Intelligence Model
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {[
-              {
-                id: 'gemini-flash-latest',
-                title: 'Gemini Flash (Latest)',
-                desc: 'Fastest latency, stable high-throughput execution',
-                tag: 'RECOMMENDED',
-              },
-              {
-                id: 'gemini-3.7-flash',
-                title: 'Gemini 3.7 Flash',
-                desc: 'Balanced, state-of-the-art multimodal reasoning',
-                tag: 'ADVANCED',
-              },
-              {
-                id: 'gemini-3.1-flash-lite',
-                title: 'Gemini 3.1 Flash Lite',
-                desc: 'Ultra low latency, instantaneous conversational speed',
-                tag: 'FAST',
-              },
-              {
-                id: 'gemini-3.1-pro-preview',
-                title: 'Gemini 3.1 Pro',
-                desc: 'Advanced problem solving and high thinking mode',
-                tag: 'DEEP THINKING',
-              },
-            ].map((m) => {
+            {MODELS.map((m) => {
               const isSelected = localSettings.aiModel === m.id;
               return (
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => handleChange('aiModel', m.id as AIModelType)}
+                  onClick={() => handleChange('aiModel', m.id)}
                   className={`p-3.5 rounded-2xl text-left border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-purple-950/70 border-purple-400 text-white shadow-[0_0_20px_rgba(92,6,212,0.3)]'
@@ -289,7 +252,7 @@ export const Settings: React.FC<SettingsProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
           <div>
             <span className="text-xs font-mono text-rose-400 block font-bold">Wipe Stored Conversation History</span>
-            <span className="text-[11px] text-slate-400">Permanently delete all conversation threads from local SQLite/database</span>
+            <span className="text-[11px] text-slate-400">Permanently delete all conversations saved in this browser</span>
           </div>
           <button
             type="button"

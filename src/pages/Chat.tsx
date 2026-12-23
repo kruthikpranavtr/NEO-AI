@@ -73,7 +73,7 @@ export const Chat: React.FC<ChatProps> = ({
         </div>
 
         {/* Message count */}
-        <div className="text-xs font-mono text-slate-400 bg-slate-900/60 px-3 py-1 rounded-full border border-slate-800">
+        <div className="hidden sm:block shrink-0 text-xs font-mono text-slate-400 bg-slate-900/60 px-3 py-1 rounded-full border border-slate-800">
           {messages.length} {messages.length === 1 ? 'Message' : 'Messages'}
         </div>
       </div>

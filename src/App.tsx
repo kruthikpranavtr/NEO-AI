@@ -7,8 +7,9 @@ import { Chat } from './pages/Chat';
 import { History } from './pages/History';
 import { Profile } from './pages/Profile';
 import { Settings } from './pages/Settings';
-import { AICoreState, AIModelType, AppSettings, ChatMessage, Conversation, PageView, UserProfile } from './types';
+import { AICoreState, AppSettings, ChatMessage, Conversation, PageView, UserProfile } from './types';
 import { api } from './services/api';
+import { storage } from './services/storage';
 import { voiceService } from './services/voice';
 import { soundFX } from './services/audioFx';
 
@@ -24,109 +25,57 @@ export default function App() {
   const [speakingText, setSpeakingText] = useState<string | null>(null);
 
   // Conversations & active chat
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [activeConversationId, setActiveConversationId] = useState<string | undefined>(undefined);
+  const [conversations, setConversations] = useState<Conversation[]>(storage.loadConversations);
+  const [activeConversationId, setActiveConversationId] = useState<string | undefined>(() => conversations[0]?.id);
   const activeConversation = conversations.find((c) => c.id === activeConversationId) || null;
 
   // Profile & Settings
-  const [profile, setProfile] = useState<UserProfile>({
-    id: 'usr-1',
-    name: 'Research Architect',
-    email: 'architect@neo.ai',
-    role: 'AI Engineer & Researcher',
-    title: 'Lead Systems Designer',
-    joinedDate: 'August 2026',
+  const [savedProfile, setProfile] = useState<UserProfile>(storage.loadProfile);
+  const [settings, setSettings] = useState<AppSettings>(storage.loadSettings);
+
+  const today = new Date().toDateString();
+  const allMessages = conversations.flatMap((c) => c.messages);
+  const profile: UserProfile = {
+    ...savedProfile,
     stats: {
-      totalConversations: 0,
-      totalMessages: 0,
-      voiceMinutes: 0,
-      queriesToday: 0,
+      totalConversations: conversations.length,
+      totalMessages: allMessages.length,
+      voiceMinutes: savedProfile.stats.voiceMinutes,
+      queriesToday: allMessages.filter((m) => m.role === 'user' && new Date(m.timestamp).toDateString() === today).length,
     },
-  });
+  };
 
-  const [settings, setSettings] = useState<AppSettings>({
-    theme: 'futuristic-dark',
-    language: 'en',
-    soundEffects: true,
-    notifications: true,
-    aiResponseStyle: 'balanced',
-    aiModel: 'gemini-3.7-flash',
-    creativityLevel: 0.7,
-    autoSpeak: false,
-    voiceGender: 'female',
-    voiceSpeed: 1.0,
-    thinkingLevel: 'LOW',
-    streamResponses: true,
-  });
-
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(settings.soundEffects);
   const voiceStartTimeRef = useRef<number | null>(null);
 
-  // Load initial conversations, settings, profile
+  // Keep this browser's copy up to date. While a reply streams in, wait until it is complete.
+  const isReplying = conversations.some((c) => c.messages.some((m) => m.isStreaming));
   useEffect(() => {
-    async function loadInitialData() {
-      try {
-        const [convs, setts, prof] = await Promise.all([
-          api.getConversations().catch(() => []),
-          api.getSettings().catch(() => settings),
-          api.getProfile().catch(() => profile),
-        ]);
-
-        if (convs && Array.isArray(convs)) {
-          setConversations(convs);
-          if (convs.length > 0) {
-            setActiveConversationId(convs[0].id);
-          }
-        }
-        if (setts) {
-          setSettings(setts);
-          setSoundEnabled(setts.soundEffects ?? true);
-          soundFX.enabled = setts.soundEffects ?? true;
-        }
-        if (prof) {
-          setProfile(prof);
-        }
-      } catch (e) {
-        console.error('Initialization error:', e);
-      }
-    }
-
-    loadInitialData();
-  }, []);
+    if (!isReplying) storage.saveConversations(conversations);
+  }, [conversations, isReplying]);
+  useEffect(() => {
+    storage.saveSettings(settings);
+    soundFX.enabled = settings.soundEffects;
+  }, [settings]);
+  useEffect(() => {
+    storage.saveProfile(savedProfile);
+  }, [savedProfile]);
 
   // Update soundFX sync
   const toggleSound = () => {
     const next = !soundEnabled;
     setSoundEnabled(next);
-    soundFX.enabled = next;
-    api.updateSettings({ soundEffects: next }).catch(() => {});
+    setSettings((prev) => ({ ...prev, soundEffects: next }));
   };
 
   // Switch/Create new chat
-  const handleNewChat = useCallback(async () => {
-    try {
-      voiceService.stopSpeaking();
-      setIsSpeaking(false);
-      setCoreState('idle');
-      
-      const newConv = await api.createConversation('New Intelligence Thread');
-      setConversations((prev) => [newConv, ...prev]);
-      setActiveConversationId(newConv.id);
-      setActivePage('home');
-    } catch {
-      // Offline fallback
-      const localNew: Conversation = {
-        id: `conv-${Date.now()}`,
-        title: 'New Intelligence Thread',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        messages: [],
-        messageCount: 0,
-      };
-      setConversations((prev) => [localNew, ...prev]);
-      setActiveConversationId(localNew.id);
-      setActivePage('home');
-    }
+  const handleNewChat = useCallback(() => {
+    voiceService.stopSpeaking();
+    setIsSpeaking(false);
+    setCoreState('idle');
+    // The conversation is created with its first message, so empty chats do not pile up
+    setActiveConversationId(undefined);
+    setActivePage('home');
   }, []);
 
   // Select existing conversation
@@ -138,52 +87,27 @@ export default function App() {
   }, []);
 
   // Rename conversation
-  const handleRenameConversation = async (id: string, newTitle: string) => {
-    try {
-      await api.updateConversationTitle(id, newTitle);
-      setConversations((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, title: newTitle } : c))
-      );
-    } catch {
-      setConversations((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, title: newTitle } : c))
-      );
-    }
+  const handleRenameConversation = (id: string, newTitle: string) => {
+    if (!newTitle.trim()) return;
+    setConversations((prev) => prev.map((c) => (c.id === id ? { ...c, title: newTitle.trim() } : c)));
   };
 
   // Delete conversation
-  const handleDeleteConversation = async (id: string) => {
-    try {
-      await api.deleteConversation(id);
-      setConversations((prev) => {
-        const nextList = prev.filter((c) => c.id !== id);
-        if (activeConversationId === id) {
-          if (nextList.length > 0) {
-            setActiveConversationId(nextList[0].id);
-          } else {
-            setActiveConversationId(undefined);
-            setActivePage('home');
-          }
-        }
-        return nextList;
-      });
-    } catch {
-      setConversations((prev) => prev.filter((c) => c.id !== id));
+  const handleDeleteConversation = (id: string) => {
+    const nextList = conversations.filter((c) => c.id !== id);
+    setConversations((prev) => prev.filter((c) => c.id !== id));
+    if (activeConversationId === id) {
+      setActiveConversationId(nextList[0]?.id);
+      if (!nextList.length) setActivePage('home');
     }
   };
 
   // Clear all conversations
-  const handleClearAllConversations = async () => {
-    try {
-      await api.clearAllConversations();
-      setConversations([]);
-      setActiveConversationId(undefined);
-      setActivePage('home');
-    } catch {
-      setConversations([]);
-      setActiveConversationId(undefined);
-      setActivePage('home');
-    }
+  const handleClearAllConversations = () => {
+    if (!window.confirm('Delete all conversations? This cannot be undone.')) return;
+    setConversations([]);
+    setActiveConversationId(undefined);
+    setActivePage('home');
   };
 
   // Text-to-Speech reading
@@ -220,8 +144,8 @@ export default function App() {
   };
 
   // Main Send Message Handler
-  const handleSendMessage = async (text: string) => {
-    if (!text.trim()) return;
+  const handleSendMessage = async (text: string, earlier?: ChatMessage[]) => {
+    if (!text.trim() || isReplying) return;
 
     // Stop speaking if playing
     handleStopSpeaking();
@@ -231,25 +155,24 @@ export default function App() {
     let targetConv = conversations.find((c) => c.id === convId);
 
     if (!convId || !targetConv) {
-      try {
-        targetConv = await api.createConversation(text.slice(0, 32) + '...');
-        convId = targetConv.id;
-        setConversations((prev) => [targetConv!, ...prev]);
-        setActiveConversationId(convId);
-      } catch {
-        convId = `conv-${Date.now()}`;
-        targetConv = {
-          id: convId,
-          title: text.slice(0, 32) + '...',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          messages: [],
-          messageCount: 0,
-        };
-        setConversations((prev) => [targetConv!, ...prev]);
-        setActiveConversationId(convId);
-      }
+      convId = `conv-${Date.now()}`;
+      targetConv = {
+        id: convId,
+        title: text.slice(0, 32) + (text.length > 32 ? '...' : ''),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        messages: [],
+        messageCount: 0,
+      };
+      setConversations((prev) => [targetConv!, ...prev]);
+      setActiveConversationId(convId);
     }
+
+    // What NEO should remember: earlier questions that got a real answer, and those answers
+    const past = (earlier ?? targetConv.messages).filter((m) => m.content && m.role !== 'system');
+    const history = past
+      .filter((m, i) => !m.isError && !(m.role === 'user' && past[i + 1]?.isError))
+      .map(({ role, content }) => ({ role, content }));
 
     // Switch to chat view
     setActivePage('chat');
@@ -299,7 +222,7 @@ export default function App() {
         api.streamMessage(
           {
             message: text,
-            conversationId: convId,
+            history,
             model: settings.aiModel,
             style: settings.aiResponseStyle,
             creativityLevel: settings.creativityLevel,
@@ -336,7 +259,7 @@ export default function App() {
                     ...c,
                     messages: c.messages.map((m) =>
                       m.id === assistantPlaceholderId
-                        ? { ...m, content: accumulatedText, isStreaming: false }
+                        ? { ...m, content: accumulatedText, model: doneData.model, isStreaming: false }
                         : m
                     ),
                   };
@@ -363,7 +286,8 @@ export default function App() {
                       m.id === assistantPlaceholderId
                         ? {
                             ...m,
-                            content: `⚠️ Neural synchronization error: ${errorMsg}\nPlease check network connection or try again.`,
+                            content: accumulatedText ? `${accumulatedText}\n\n⚠️ The answer stopped early: ${errorMsg}` : `⚠️ ${errorMsg}`,
+                            isError: true,
                             isStreaming: false,
                           }
                         : m
@@ -380,7 +304,7 @@ export default function App() {
         // Standard REST POST
         const res = await api.sendMessage({
           message: text,
-          conversationId: convId,
+          history,
           model: settings.aiModel,
           style: settings.aiResponseStyle,
           creativityLevel: settings.creativityLevel,
@@ -429,7 +353,8 @@ export default function App() {
                 m.id === assistantPlaceholderId
                   ? {
                       ...m,
-                      content: `⚠️ Unable to reach NEO Intelligence Engine: ${errMessage}`,
+                      content: `⚠️ ${errMessage}`,
+                      isError: true,
                       isStreaming: false,
                     }
                   : m
@@ -457,13 +382,13 @@ export default function App() {
           if (c.id === activeConversation.id) {
             return {
               ...c,
-              messages: c.messages.slice(0, msgIndex),
+              messages: c.messages.slice(0, msgIndex - 1),
             };
           }
           return c;
         })
       );
-      handleSendMessage(previousUserMsg.content);
+      handleSendMessage(previousUserMsg.content, activeConversation.messages.slice(0, msgIndex - 1));
     }
   };
 
@@ -533,11 +458,7 @@ export default function App() {
 
   // Update user profile
   const handleUpdateProfile = async (updated: Partial<UserProfile>) => {
-    const nextProf = { ...profile, ...updated };
-    setProfile(nextProf);
-    try {
-      await api.updateProfile(updated);
-    } catch {}
+    setProfile((prev) => ({ ...prev, ...updated }));
   };
 
   // Update settings
@@ -546,11 +467,7 @@ export default function App() {
     setSettings(merged);
     if (newSettings.soundEffects !== undefined) {
       setSoundEnabled(newSettings.soundEffects);
-      soundFX.enabled = newSettings.soundEffects;
     }
-    try {
-      await api.updateSettings(newSettings);
-    } catch {}
   };
 
   // Initial Loading Screen
@@ -599,7 +516,7 @@ export default function App() {
           {activePage === 'home' && (
             <Home
               coreState={coreState}
-              onSelectPrompt={handleSendMessage}
+              onSelectPrompt={(p) => handleSendMessage(p)}
               isListening={isListening}
               isSpeaking={isSpeaking}
               onToggleVoice={handleToggleVoice}
@@ -619,7 +536,7 @@ export default function App() {
               isListening={isListening}
               isSpeaking={isSpeaking}
               onToggleVoice={handleToggleVoice}
-              onSendMessage={handleSendMessage}
+              onSendMessage={(m) => handleSendMessage(m)}
               onRegenerate={handleRegenerate}
               onDeleteMessage={handleDeleteMessage}
               onSpeakText={handleSpeakText}
