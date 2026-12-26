@@ -130,8 +130,11 @@ export const AICore: React.FC<AICoreProps> = ({
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    // Shrinks with a narrow screen, so a phone gets no sideways scroll
+    canvas.style.width = '100%';
+    canvas.style.maxWidth = `${width}px`;
+    canvas.style.height = 'auto';
+    canvas.style.aspectRatio = `${width} / ${height}`;
 
     // 1. Initialize Constellation Cloud Nodes
     const nodes: ConstellationNode[] = [];
@@ -589,7 +592,7 @@ export const AICore: React.FC<AICoreProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       className={`relative flex flex-col items-center justify-center select-none ${className}`}
-      style={{ width: `${width}px` }}
+      style={{ width: `${width}px`, maxWidth: '100%' }}
     >
       <canvas
         ref={canvasRef}

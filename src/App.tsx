@@ -515,7 +515,7 @@ export default function App() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1 h-full overflow-y-auto relative z-10">
+        <main className="flex-1 h-full overflow-y-auto overflow-x-hidden relative z-10">
           {activePage === 'home' && (
             <Home
               coreState={coreState}

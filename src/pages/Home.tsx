@@ -99,7 +99,7 @@ export const Home: React.FC<HomeProps> = ({
       </div>
 
       {/* 2. THE SIGNATURE NEO AI CORE (Centerpiece) */}
-      <div className="relative my-2 sm:my-4 flex flex-col items-center justify-center z-20">
+      <div className="relative my-2 sm:my-4 w-full flex flex-col items-center justify-center z-20">
         <AICore
           state={coreState}
           size="hero"
@@ -108,8 +108,8 @@ export const Home: React.FC<HomeProps> = ({
           showStatusLabel={true}
         />
 
-        {/* Circular Voice Button Overlapping AI Core */}
-        <div className="relative -mt-6 z-30">
+        {/* Circular Voice Button under the status badge */}
+        <div className="relative mt-3 z-30">
           <VoiceButton
             isListening={isListening}
             isSpeaking={isSpeaking}
